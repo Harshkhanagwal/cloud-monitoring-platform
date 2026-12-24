@@ -19,7 +19,7 @@ const AppRoutes = () => {
 
       {/* Application Layout */}
       <Route element={<DashboardLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<EmployeeDashboard />} />
 
         <Route path="/employees" element={<Employees />} />
         <Route path="/employees/:id" element={<EmployeeDetails />} />

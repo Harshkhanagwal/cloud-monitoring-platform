@@ -5,7 +5,7 @@ import "./Sidebar.css";
 
 const Sidebar = () => {
   // Temporary role for UI development
-  const userRole = "admin";
+  const userRole = "employee";
 
   const hrMenuItems = [
     { title: "Dashboard", path: "/dashboard", icon: FiGrid },

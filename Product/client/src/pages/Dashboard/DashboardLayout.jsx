@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import "./DashboardLayout.css";
-import Sidebar from "../../Components/Sidebar.jsx";
-import Header from "../../Components/Header.jsx";
+import Sidebar from "../../components/Sidebar.jsx";
+import Header from "../../components/Header.jsx";
 
 const DashboardLayout = () => {
   return (
