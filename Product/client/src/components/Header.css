@@ -1,0 +1,110 @@
+/* Header */
+
+.header {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+/* Page Title */
+
+.header-title h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Header Actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Notification */
+
+.header-notification {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.header-notification svg {
+  width: 20px;
+  height: 20px;
+}
+
+.header-notification:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* User Profile */
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.header-avatar {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header-user-info h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.header-user-info p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.header-dropdown-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .header {
+    padding: 0 18px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+
+  .header-user-info,
+  .header-dropdown-icon {
+    display: none;
+  }
+}

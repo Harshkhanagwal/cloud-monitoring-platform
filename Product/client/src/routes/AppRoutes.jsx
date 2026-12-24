@@ -9,17 +9,16 @@ import EmployeeDetails from "../pages/Employees/EmployeeDetails";
 import LeaveManagement from "../pages/Leaves/LeaveManagement";
 import Profile from "../pages/Profile/Profile";
 import NotFound from "../pages/NotFound/NotFound";
+import EmployeeDashboard from "../pages/Dashboard/EmployeeDashboard";
 
 const AppRoutes = () => {
   return (
     <Routes>
-
       {/* Public Routes */}
       <Route path="/login" element={<Login />} />
 
       {/* Application Layout */}
       <Route element={<DashboardLayout />}>
-
         <Route path="/dashboard" element={<Dashboard />} />
 
         <Route path="/employees" element={<Employees />} />
@@ -28,13 +27,11 @@ const AppRoutes = () => {
         <Route path="/leaves" element={<LeaveManagement />} />
 
         <Route path="/profile" element={<Profile />} />
-
       </Route>
 
       {/* Default Routes */}
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NotFound />} />
-
     </Routes>
   );
 };
