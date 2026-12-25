@@ -1,9 +1,25 @@
-
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
+
+from app.database.connection import (
+    connect_to_mongodb,
+    close_mongodb_connection
+)
+
 from app.api.routes import employees
 
-app = FastAPI()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await connect_to_mongodb()
+    yield
+    await close_mongodb_connection()
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+# Register employee routes
 app.include_router(
     employees.router,
     prefix="/employees",
@@ -13,4 +29,4 @@ app.include_router(
 
 @app.get("/")
 def home():
-    return {"message": "HR Management API"}
+    return {"message": "HR Management API is running"}
