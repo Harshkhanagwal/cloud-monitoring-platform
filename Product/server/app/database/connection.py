@@ -18,6 +18,7 @@ db = client["hr_management"]
 
 # Collections
 employees_collection = db["employees"]
+users_collection = db["users"]
 counters_collection = db["counters"]
 
 
@@ -29,6 +30,11 @@ async def connect_to_mongodb():
     # Ensure Employee ID is unique
     await employees_collection.create_index(
         "employee_id",
+        unique=True
+    )
+
+    await users_collection.create_index(
+        "email",
         unique=True
     )
 

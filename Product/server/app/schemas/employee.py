@@ -21,6 +21,24 @@ class Employee(BaseModel):
     status: Literal["Active", "Inactive"] = "Active"
 
 
+
+class EmployeeUpdate(BaseModel):
+
+    name: str | None = Field(default=None, min_length=2, max_length=100)
+    email: str | None = None
+    phone: str | None = None
+
+    department: str | None = None
+    designation: str | None = None
+
+    joining_date: date | None = None
+
+    employment_type: Literal["Full-Time", "Part-Time", "Intern"] | None = None
+
+    salary: int | None = Field(default=None, gt=0)
+
+    status: Literal["Active", "Inactive"] | None = None
+
 class EmployeeResponse(Employee):
     id: str
     employee_id: int
