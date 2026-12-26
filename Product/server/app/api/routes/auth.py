@@ -1,10 +1,16 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime, timezone
 
 from app.database.connection import users_collection
 
-from app.schemas.user import ActivateAccount, LoginRequest, LoginResponse
+from app.schemas.user import (
+    ActivateAccount,
+    CurrentUserResponse,
+    LoginRequest,
+    LoginResponse,
+)
+from app.core.dependencies import get_current_user
 
 from app.core.security import (
     hash_password,
@@ -53,6 +59,16 @@ async def login(data: LoginRequest):
         role=user.get("role", "employee"),
     )
     return LoginResponse(access_token=access_token)
+
+
+@router.get("/me", response_model=CurrentUserResponse)
+async def get_me(user: dict = Depends(get_current_user)):
+    return {
+        "employee_id": user["employee_id"],
+        "email": user["email"],
+        "role": user.get("role", "employee"),
+        "is_active": user.get("is_active", False),
+    }
 
 
 # --------------------

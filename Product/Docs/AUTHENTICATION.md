@@ -11,8 +11,9 @@ The authentication system handles:
 - Employee account creation
 - Account activation
 - Password hashing
-- User login (planned)
-- JWT-based authentication (planned)
+- User login
+- JWT-based authentication
+- Current authenticated user retrieval
 - Role-based access control (planned)
 
 ## 2. Authentication Architecture
@@ -70,13 +71,10 @@ When HR creates a new employee through:
 The backend automatically performs the following operations:
 
 1. Generates a unique Employee ID.
-2. Creates the employee record in MongoDB.
-3. Generates a secure random activation token.
-4. Hashes the activation token using SHA-256.
-5. Creates a linked user account in the `users` collection.
-6. Sets the account status to inactive.
-7. Sets an activation token expiry of 24 hours.
-8. Generates an activation URL.
+2. Generates a secure random activation token and stores only its SHA-256 hash.
+3. Creates an inactive linked user account with a 24-hour token expiry.
+4. Creates the employee record. If that insert fails, the new user record is removed.
+5. Generates an activation URL using the original token.
 
 During development, the activation URL is printed in the backend terminal instead of being sent through email.
 
@@ -155,17 +153,86 @@ Functions:
 
 Passwords are never stored in plain text.
 
-## 6. API Endpoints
+## 6. Login
+
+### Endpoint
+
+`POST /auth/login`
+
+### Request Body
+
+```json
+{
+  "email": "priya.mehta@example.com",
+  "password": "SecurePassword123"
+}
+```
+
+The backend finds the user by email, rejects inactive accounts, and verifies the password against the Argon2 hash. Successful login returns a signed JWT:
+
+```json
+{
+  "access_token": "<JWT access token>",
+  "token_type": "bearer"
+}
+```
+
+Unknown email or incorrect password returns `401`. Inactive account returns `403`.
+
+## 7. JWT Configuration and Claims
+
+JWT settings are read from `server/.env`:
+
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET_KEY` | Secret used to sign and verify tokens; keep it private. |
+| `JWT_ALGORITHM` | Signing algorithm, configured as `HS256`. |
+| `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime, configured as `30`. |
+
+The JWT contains `sub` (MongoDB user ID as a string), `employee_id`, `role`, and `exp`. Token creation and decoding are implemented in `app/core/security.py`. The decoder verifies the signature and requires valid `exp` and `sub` claims.
+
+## 8. Current Authenticated User
+
+### Endpoint
+
+`GET /auth/me`
+
+This endpoint uses the reusable `get_current_user()` dependency from `app/core/dependencies.py`. It requires an `Authorization: Bearer <token>` header, validates the JWT, loads the user from MongoDB, and rejects missing, invalid, expired, or inactive accounts with `401`.
+
+Successful response:
+
+```json
+{
+  "employee_id": 1005,
+  "email": "priya.mehta@example.com",
+  "role": "employee",
+  "is_active": true
+}
+```
+
+Password hashes and activation-token fields are never included in this response.
+
+### Swagger test
+
+1. Open `/docs` and call `POST /auth/login` with an active user's email and password.
+2. Copy `access_token` from the response.
+3. Select **Authorize** and enter `Bearer <access_token>`.
+4. Call `GET /auth/me` and confirm the safe user fields are returned.
+5. Clear authorization and call `/auth/me` to check missing-token handling (`401`).
+6. Authorize with a modified token to check invalid-token handling (`401`).
+7. Use a validly signed JWT with an `exp` timestamp in the past to check expired-token handling (`401`).
+
+## 9. API Endpoints
 
 | Method | Endpoint | Purpose | Status |
 |---|---|---|---|
 | POST | `/employees/` | Create employee and linked user account | Implemented |
 | POST | `/auth/activate` | Activate employee account | Implemented |
-| POST | `/auth/login` | Authenticate user and generate JWT | Planned |
-| GET | `/auth/me` | Retrieve authenticated user | Planned |
+| POST | `/auth/login` | Authenticate user and generate JWT | Implemented |
+| GET | `/auth/me` | Retrieve authenticated user | Implemented |
 | POST | `/auth/logout` | Handle logout | Planned |
 
-## 7. User Account Status
+## 10. User Account Status
 
 | Status | Description |
 |---|---|
@@ -175,15 +242,11 @@ Passwords are never stored in plain text.
 
 The `is_active` field determines whether an account is active.
 
-## 8. Future Improvements
+## 11. Future Improvements
 
 The following authentication features will be implemented:
 
 - Email-based activation links.
-- JWT access token generation.
-- Login using email and password.
-- Protected API endpoints.
-- Current authenticated user retrieval.
 - Role-based access control.
 - Logout and token invalidation.
 - Password reset functionality.

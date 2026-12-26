@@ -24,3 +24,10 @@ class LoginRequest(BaseModel):
 class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class CurrentUserResponse(BaseModel):
+    employee_id: int
+    email: str
+    role: str
+    is_active: bool

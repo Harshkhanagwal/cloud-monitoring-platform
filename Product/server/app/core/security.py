@@ -48,16 +48,21 @@ def hash_activation_token(token: str) -> str:
 # JWT Access Tokens
 # --------------------
 
-def create_access_token(
-    user_id: str,
-    employee_id: int,
-    role: str
-) -> str:
+def _get_jwt_configuration() -> tuple[str, str]:
     secret = os.getenv("JWT_SECRET_KEY")
     if not secret:
         raise RuntimeError("JWT_SECRET_KEY is not configured")
 
     algorithm = os.getenv("JWT_ALGORITHM", "HS256")
+    return secret, algorithm
+
+
+def create_access_token(
+    user_id: str,
+    employee_id: int,
+    role: str
+) -> str:
+    secret, algorithm = _get_jwt_configuration()
     expires_minutes = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)
 
@@ -68,3 +73,13 @@ def create_access_token(
         "exp": expires_at,
     }
     return jwt.encode(payload, secret, algorithm=algorithm)
+
+
+def decode_access_token(token: str) -> dict:
+    secret, algorithm = _get_jwt_configuration()
+    return jwt.decode(
+        token,
+        secret,
+        algorithms=[algorithm],
+        options={"require": ["exp", "sub"]},
+    )
