@@ -83,7 +83,7 @@ async def get_employees():
     "/",
     response_model=EmployeeResponse,
     status_code=201,
-    dependencies=[Depends(require_roles("hr"))],
+    
 )
 async def create_employee(employee: Employee):
 

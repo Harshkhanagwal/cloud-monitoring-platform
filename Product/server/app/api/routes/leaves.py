@@ -186,13 +186,17 @@ async def cancel_leave_request(
     current_user: dict = Depends(get_current_user),
 ):
     leave_id = parse_request_id(request_id)
+    is_staff = current_user.get("role") in {"hr", "admin"}
+
+    cancel_filter = {
+        "_id": leave_id,
+        "status": {"$in": ["Pending", "Approved"]},
+    }
+    if not is_staff:
+        cancel_filter["employee_id"] = current_user["employee_id"]
 
     result = await leave_requests_collection.update_one(
-        {
-            "_id": leave_id,
-            "employee_id": current_user["employee_id"],
-            "status": "Pending",
-        },
+        cancel_filter,
         {"$set": {"status": "Cancelled"}},
     )
 
@@ -203,14 +207,14 @@ async def cancel_leave_request(
                 status_code=404,
                 detail="Leave request not found",
             )
-        if existing["employee_id"] != current_user["employee_id"]:
+        if not is_staff and existing["employee_id"] != current_user["employee_id"]:
             raise HTTPException(
                 status_code=403,
                 detail="You can only cancel your own leave requests",
             )
         raise HTTPException(
             status_code=409,
-            detail="Only pending leave requests can be cancelled",
+            detail="Only pending or approved leave requests can be cancelled",
         )
 
     updated_leave = await leave_requests_collection.find_one({"_id": leave_id})
