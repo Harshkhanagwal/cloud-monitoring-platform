@@ -20,6 +20,7 @@ db = client["hr_management"]
 employees_collection = db["employees"]
 users_collection = db["users"]
 counters_collection = db["counters"]
+leave_requests_collection = db["leave_requests"]
 
 
 # Connect to MongoDB
