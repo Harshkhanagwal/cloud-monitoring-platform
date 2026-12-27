@@ -14,7 +14,7 @@ The authentication system handles:
 - User login
 - JWT-based authentication
 - Current authenticated user retrieval
-- Role-based access control (planned)
+- Role-based access control for employee CRUD
 
 ## 2. Authentication Architecture
 
@@ -222,17 +222,54 @@ Password hashes and activation-token fields are never included in this response.
 6. Authorize with a modified token to check invalid-token handling (`401`).
 7. Use a validly signed JWT with an `exp` timestamp in the past to check expired-token handling (`401`).
 
-## 9. API Endpoints
+## 9. Role-Based Employee CRUD Access
 
-| Method | Endpoint | Purpose | Status |
+Employee routes use the reusable `require_roles(...)` dependency from `app/core/dependencies.py`:
+
+| Employee action | Allowed roles |
+|---|---|
+| List employees (`GET /employees/`) | `hr`, `admin` |
+| View one employee (`GET /employees/{employee_id}`) | `hr`, `admin` |
+| Create employee (`POST /employees/`) | `hr` only |
+| Replace employee (`PUT /employees/{employee_id}`) | `hr`, `admin` |
+| Partially update employee (`PATCH /employees/{employee_id}`) | `hr`, `admin` |
+| Delete employee (`DELETE /employees/{employee_id}`) | `admin` only |
+
+The role checker first authenticates the Bearer token through `get_current_user()`. Missing or invalid authentication returns `401`; an authenticated user without an allowed role gets `403`.
+
+To protect another route, add the dependency to its decorator:
+
+```python
+from fastapi import Depends
+from app.core.dependencies import require_roles
+
+
+@router.get(
+    "/example",
+    dependencies=[Depends(require_roles("hr", "admin"))],
+)
+async def example():
+    return {"message": "HR or admin access granted"}
+```
+
+New employee accounts are assigned the `employee` role. HR and admin access requires the corresponding `role` value on the user document; role assignment and management endpoints are not implemented.
+
+## 10. API Endpoints
+
+| Method | Endpoint | Purpose | Access |
 |---|---|---|---|
-| POST | `/employees/` | Create employee and linked user account | Implemented |
-| POST | `/auth/activate` | Activate employee account | Implemented |
-| POST | `/auth/login` | Authenticate user and generate JWT | Implemented |
-| GET | `/auth/me` | Retrieve authenticated user | Implemented |
+| POST | `/employees/` | Create employee and linked user account | HR |
+| GET | `/employees/` | List employees | HR, admin |
+| GET | `/employees/{employee_id}` | View an employee | HR, admin |
+| PUT | `/employees/{employee_id}` | Replace employee data | HR, admin |
+| PATCH | `/employees/{employee_id}` | Partially update employee data | HR, admin |
+| DELETE | `/employees/{employee_id}` | Delete employee | Admin |
+| POST | `/auth/activate` | Activate employee account | Public, activation token required |
+| POST | `/auth/login` | Authenticate user and generate JWT | Public |
+| GET | `/auth/me` | Retrieve authenticated user | Authenticated user |
 | POST | `/auth/logout` | Handle logout | Planned |
 
-## 10. User Account Status
+## 11. User Account Status
 
 | Status | Description |
 |---|---|
@@ -242,12 +279,11 @@ Password hashes and activation-token fields are never included in this response.
 
 The `is_active` field determines whether an account is active.
 
-## 11. Future Improvements
+## 12. Future Improvements
 
 The following authentication features will be implemented:
 
 - Email-based activation links.
-- Role-based access control.
 - Logout and token invalidation.
 - Password reset functionality.
 - Refresh token support.

@@ -46,3 +46,18 @@ async def get_current_user(
         )
 
     return user
+
+
+def require_roles(*allowed_roles: str):
+    """Require an authenticated user to have one of the listed roles."""
+
+    async def role_checker(user: dict = Depends(get_current_user)):
+        if user.get("role") not in allowed_roles:
+            raise HTTPException(
+                status_code=403,
+                detail="You do not have permission to access this resource",
+            )
+
+        return user
+
+    return role_checker
