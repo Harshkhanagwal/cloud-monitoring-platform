@@ -1,0 +1,29 @@
+.apply-leave {
+  margin-bottom: 24px;
+}
+
+.apply-leave-form {
+  display: grid;
+  gap: 18px;
+}
+
+.leave-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.apply-leave textarea {
+  min-height: 86px;
+}
+
+.apply-leave .form-error,
+.apply-leave .form-success {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .leave-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

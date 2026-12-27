@@ -1,53 +1,66 @@
-import React from "react";
 import "./Dashboard.css";
-import { dashboardStats } from "../../data/DashboardData";
-import { recentLeaveRequests } from "../../data/leavesData";
-import { recentActivities } from "../../data/activityData";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   FiCalendar,
   FiCheckCircle,
-  FiUser,
   FiUserPlus,
   FiUsers,
+  FiClock,
 } from "react-icons/fi";
 import { Link } from "react-router-dom";
+import { fetchEmployees } from "../../redux/slices/employeeSlice";
+import { fetchAllLeaves } from "../../redux/slices/leaveSlice";
 
 const Dashboard = () => {
-  const activityIcons = {
-    leave: FiCalendar,
-    approved: FiCheckCircle,
-    profile: FiUser,
-    employee: FiUserPlus,
-  };
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const employees = useSelector((state) => state.employees.items);
+  const leaves = useSelector((state) => state.leaves.items);
+  const isLoading = useSelector((state) => state.employees.loading || state.leaves.loading);
+
+  useEffect(() => {
+    dispatch(fetchEmployees());
+    dispatch(fetchAllLeaves());
+  }, [dispatch]);
+
+  const pendingCount = leaves.filter((leave) => leave.status === "Pending").length;
+  const approvedCount = leaves.filter((leave) => leave.status === "Approved").length;
+  const stats = [
+    { title: "Employees", value: employees.length, icon: FiUsers, to: "/employees" },
+    { title: "Pending requests", value: pendingCount, icon: FiClock, to: "/leaves?status=Pending" },
+    { title: "Approved requests", value: approvedCount, icon: FiCheckCircle, to: "/leaves?status=Approved" },
+    { title: "Leave requests", value: leaves.length, icon: FiCalendar, to: "/leaves" },
+  ];
+  const employeeNames = new Map(employees.map((employee) => [employee.employee_id, employee.name]));
+  const recentLeaves = leaves.slice(0, 5);
+  const displayName = user?.email?.split("@")[0] || "there";
 
   return (
     <div className="dashboard">
       <div className="dashboard-welcome">
         <div>
-          <h1>Welcome back, Admin!</h1>
-          <p>Here's what's happening in your organization today.</p>
+          <h1>Welcome back, {displayName}!</h1>
+          <p>Here’s the latest from your organization.</p>
         </div>
       </div>
 
       <div className="dashboard-stats">
-        {dashboardStats.map((stat) => {
-          return (
-            <div className="stat-card">
-              <div className="stat-card-header">
-                <stat.icon />
-                <h3>{stat.title}</h3>
-              </div>
-
-              <h2>{stat.value}</h2>
+        {stats.map((stat) => (
+          <Link className="stat-card stat-card-link" key={stat.title} to={stat.to}>
+            <div className="stat-card-header">
+              <stat.icon />
+              <h3>{stat.title}</h3>
             </div>
-          );
-        })}
+            <h2>{stat.value}</h2>
+          </Link>
+        ))}
       </div>
 
       <div className="recent-leaves">
         <div className="section-header">
           <h2>Recent Leave Requests</h2>
-          <p>Latest leave applications from employees</p>
+            <p>Latest leave applications from employees</p>
         </div>
 
         <div className="leave-table-container">
@@ -63,12 +76,12 @@ const Dashboard = () => {
             </thead>
 
             <tbody>
-              {recentLeaveRequests.map((leave) => (
+              {recentLeaves.map((leave) => (
                 <tr key={leave.id}>
-                  <td>{leave.employee}</td>
-                  <td>{leave.leaveType}</td>
-                  <td>{leave.dates}</td>
-                  <td>{leave.days}</td>
+                  <td>{employeeNames.get(leave.employee_id) || `Employee ${leave.employee_id}`}</td>
+                  <td>{leave.leave_type}</td>
+                  <td>{leave.start_date} – {leave.end_date}</td>
+                  <td>{leave.total_days}</td>
                   <td>
                     <span
                       className={`leave-status status-${leave.status.toLowerCase()}`}
@@ -78,31 +91,11 @@ const Dashboard = () => {
                   </td>
                 </tr>
               ))}
+              {!isLoading && recentLeaves.length === 0 && (
+                <tr><td colSpan="5" className="dashboard-empty-cell">No leave requests yet.</td></tr>
+              )}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      <div className="recent-activities">
-        <div className="section-header">
-          <h2>Recent Activities</h2>
-          <p>Latest updates from your organization</p>
-        </div>
-
-        <div className="activity-list">
-          {recentActivities.map((activity) => (
-            <div className="activity-item" key={activity.id}>
-              <div className="activity-icon">
-                {React.createElement(activityIcons[activity.type])}
-              </div>
-              <div className="activity-details">
-                <p>
-                  <strong>{activity.employee}</strong> {activity.action}
-                </p>
-                <span>{activity.time}</span>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
 
@@ -113,13 +106,13 @@ const Dashboard = () => {
         </div>
 
         <div className="quick-actions-grid">
-          <Link to="/employees/add" className="action-card">
-            <div className="action-icon">
-              <FiUserPlus />
-            </div>
-            <h4>Add Employee</h4>
-            <p>Add a new employee to your organization.</p>
-          </Link>
+          {user?.role === "hr" && (
+            <Link to="/employees/add" className="action-card">
+              <div className="action-icon"><FiUserPlus /></div>
+              <h4>Add Employee</h4>
+              <p>Add a new employee to your organization.</p>
+            </Link>
+          )}
 
           <Link to="/employees" className="action-card">
             <div className="action-icon">

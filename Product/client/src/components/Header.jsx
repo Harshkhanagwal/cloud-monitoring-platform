@@ -1,10 +1,11 @@
-import React from "react";
+import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { FiBell, FiChevronDown } from "react-icons/fi";
 import "./Header.css";
 
 const Header = () => {
   const location = useLocation();
+  const user = useSelector((state) => state.auth.user);
 
   const pageTitles = {
     "/dashboard": "Dashboard",
@@ -15,6 +16,8 @@ const Header = () => {
   };
 
   const pageTitle = pageTitles[location.pathname] || "Dashboard";
+  const displayName = user?.email?.split("@")[0] || "User";
+  const initials = displayName.slice(0, 1).toUpperCase();
 
   return (
     <div className="header">
@@ -28,11 +31,11 @@ const Header = () => {
         </button>
 
         <div className="header-user">
-          <div className="header-avatar">R</div>
+          <div className="header-avatar">{initials}</div>
 
           <div className="header-user-info">
-            <h4>Rahul Sharma</h4>
-            <p>Employee</p>
+            <h4>{displayName}</h4>
+            <p>{user?.role || "Employee"}</p>
           </div>
 
           <FiChevronDown className="header-dropdown-icon" />

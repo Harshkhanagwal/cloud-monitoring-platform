@@ -1,11 +1,14 @@
-import React from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { NavLink } from "react-router-dom";
 import { FiGrid, FiUsers, FiCalendar, FiUser, FiLogOut } from "react-icons/fi";
+import { logoutUser } from "../redux/slices/authSlice";
 import "./Sidebar.css";
 
 const Sidebar = () => {
-  // Temporary role for UI development
-  const userRole = "employee";
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const userRole = user?.role || "employee";
+  const isStaff = ["hr", "admin"].includes(userRole);
 
   const hrMenuItems = [
     { title: "Dashboard", path: "/dashboard", icon: FiGrid },
@@ -18,12 +21,13 @@ const Sidebar = () => {
     { title: "My Leaves", path: "/my-leaves", icon: FiCalendar },
   ];
 
-  const menuItems = userRole === "admin" ? hrMenuItems : employeeMenuItems;
+  const menuItems = isStaff ? hrMenuItems : employeeMenuItems;
+  const portalTitle = userRole === "admin" ? "Admin Portal" : isStaff ? "HR Portal" : "Employee Portal";
 
   return (
     <div className="sidebar">
       <div className="sidebar-brand">
-        <h2>{userRole === "admin" ? "Admin Portal" : "Employee Portal"}</h2>
+        <h2>{portalTitle}</h2>
       </div>
 
       <nav className="sidebar-nav">
@@ -47,7 +51,11 @@ const Sidebar = () => {
           <span>My Profile</span>
         </NavLink>
 
-        <button className="sidebar-link sidebar-logout">
+        <button
+          className="sidebar-link sidebar-logout"
+          type="button"
+          onClick={() => dispatch(logoutUser())}
+        >
           <FiLogOut />
           <span>Logout</span>
         </button>

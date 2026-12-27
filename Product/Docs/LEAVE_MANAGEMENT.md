@@ -4,7 +4,7 @@
 
 Employees submit leave requests with a leave type, start date, end date, and reason. The backend takes `employee_id` from the authenticated user's MongoDB document, calculates inclusive calendar days, checks for overlapping pending or approved requests, and saves a new request as `Pending`.
 
-HR and admins can list all requests and approve or reject pending requests. Review actions record the reviewer's MongoDB user ID, optional note, and UTC review timestamp. Authenticated users can list only their own requests and cancel only their own pending requests.
+HR and admins can list all requests and approve or reject pending requests. Review actions record the reviewer's MongoDB user ID, optional note, and UTC review timestamp. Employees can list and cancel their own pending or approved requests. HR and admins can cancel any pending or approved request.
 
 ## Allowed values
 
@@ -24,7 +24,7 @@ All endpoints require an `Authorization: Bearer <access_token>` header unless ot
 | `GET /leaves/` | HR or admin | List all requests, newest first |
 | `PATCH /leaves/{request_id}/approve` | HR or admin | Approve a pending request |
 | `PATCH /leaves/{request_id}/reject` | HR or admin | Reject a pending request |
-| `PATCH /leaves/{request_id}/cancel` | Owner only | Cancel an owned pending request |
+| `PATCH /leaves/{request_id}/cancel` | Employee: own request; HR/admin: any request | Cancel a pending or approved request |
 
 ### Submit a request
 
@@ -77,7 +77,7 @@ Requests are stored in the existing `hr_management` database's `leave_requests` 
 
 ## Authorization and state changes
 
-Routes reuse `get_current_user()` and `require_roles()` from `app/core/dependencies.py`. Review and cancellation use atomic MongoDB updates filtered by `_id` and `status: "Pending"`, so concurrent requests cannot process a request twice. Cancellation also includes the current user's `employee_id` in the update filter. A non-owner receives `403`; a missing request receives `404`; invalid ObjectId strings receive `400`.
+Routes reuse `get_current_user()` and `require_roles()` from `app/core/dependencies.py`. Review and cancellation use atomic MongoDB updates filtered by `_id` and the eligible status, so concurrent requests cannot process a request twice. Employee cancellation also includes the current user's `employee_id` in the update filter. A non-owner employee receives `403`; a missing request receives `404`; invalid ObjectId strings receive `400`.
 
 ## Code locations
 
