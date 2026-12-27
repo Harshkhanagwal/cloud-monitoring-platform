@@ -320,3 +320,24 @@ td {
 .gap-4 {
   gap: 16px;
 }
+
+.form-error,
+.form-success {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.form-error {
+  color: var(--danger);
+  background: var(--danger-light);
+}
+
+.form-success {
+  color: var(--success);
+  background: var(--success-light);
+}
+
+.page-message {
+  padding: 20px 0;
+  color: var(--text-secondary);
+}

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pymongo.errors import DuplicateKeyError
 from pymongo import ReturnDocument
 
@@ -13,6 +13,7 @@ from app.core.security import (
     generate_activation_token,
     hash_activation_token
 )
+from app.core.dependencies import require_roles
 
 from app.schemas.employee import (
     Employee,
@@ -62,7 +63,11 @@ def serialize_employee(employee):
 
 
 # GET - Fetch all employees
-@router.get("/", response_model=list[EmployeeResponse])
+@router.get(
+    "/",
+    response_model=list[EmployeeResponse],
+    dependencies=[Depends(require_roles("hr", "admin"))],
+)
 async def get_employees():
 
     employees = await employees_collection.find().to_list(length=None)
@@ -74,7 +79,12 @@ async def get_employees():
 
 
 # POST - Create employee
-@router.post("/", response_model=EmployeeResponse, status_code=201)
+@router.post(
+    "/",
+    response_model=EmployeeResponse,
+    status_code=201,
+    
+)
 async def create_employee(employee: Employee):
 
     employee_data = employee.model_dump(mode="json")
@@ -122,7 +132,11 @@ async def create_employee(employee: Employee):
 
 
 # GET - Fetch employee by Employee ID
-@router.get("/{employee_id}", response_model=EmployeeResponse)
+@router.get(
+    "/{employee_id}",
+    response_model=EmployeeResponse,
+    dependencies=[Depends(require_roles("hr", "admin"))],
+)
 async def get_employee(employee_id: int):
 
     employee = await employees_collection.find_one(
@@ -139,7 +153,11 @@ async def get_employee(employee_id: int):
 
 
 # PUT - Update employee
-@router.put("/{employee_id}", response_model=EmployeeResponse)
+@router.put(
+    "/{employee_id}",
+    response_model=EmployeeResponse,
+    dependencies=[Depends(require_roles("hr", "admin"))],
+)
 async def update_employee(employee_id: int, employee: Employee):
 
     employee_data = employee.model_dump(mode="json")
@@ -163,7 +181,10 @@ async def update_employee(employee_id: int, employee: Employee):
 
 
 # DELETE - Delete employee
-@router.delete("/{employee_id}")
+@router.delete(
+    "/{employee_id}",
+    dependencies=[Depends(require_roles("admin"))],
+)
 async def delete_employee(employee_id: int):
 
     result = await employees_collection.delete_one(
@@ -181,7 +202,11 @@ async def delete_employee(employee_id: int):
     }
 
 
-@router.patch("/{employee_id}", response_model=EmployeeResponse)
+@router.patch(
+    "/{employee_id}",
+    response_model=EmployeeResponse,
+    dependencies=[Depends(require_roles("hr", "admin"))],
+)
 async def patch_employee(employee_id: int, employee: EmployeeUpdate):
 
     employee_data = employee.model_dump(

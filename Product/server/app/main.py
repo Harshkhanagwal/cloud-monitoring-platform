@@ -7,7 +7,7 @@ from app.database.connection import (
     close_mongodb_connection
 )
 
-from app.api.routes import employees
+from app.api.routes import employees, leaves
 
 
 @asynccontextmanager
@@ -25,6 +25,12 @@ app.include_router(
     employees.router,
     prefix="/employees",
     tags=["Employees"]
+)
+
+app.include_router(
+    leaves.router,
+    prefix="/leaves",
+    tags=["Leaves"]
 )
 
 app.include_router(
