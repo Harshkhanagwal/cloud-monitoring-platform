@@ -1,6 +1,6 @@
 services:
   backend:
-    image: hrms-backend:1.0
+    image: shaijalshrivastav/hrms-backend:1.0
     container_name: hrms-backend
     env_file:
       - ./server/.env
@@ -10,7 +10,7 @@ services:
       - hrms-network
 
   frontend:
-    image: hrms-frontend:1.2
+    image: shaijalshrivastav/hrms-frontend:1.2
     container_name: hrms-frontend
     ports:
       - "5173:80"
