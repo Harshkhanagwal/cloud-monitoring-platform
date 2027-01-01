@@ -1,0 +1,7 @@
+
+
+@shaijal
+     - create docker files for both product/server & product/client
+     - do manual testing for all endpoints 
+     - check frontend components and intigration
+     
